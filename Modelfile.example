@@ -1,0 +1,13 @@
+# Usage:
+#   1. Merge your LoRA with scripts/merge_lora.py
+#   2. Convert merged_model/ to GGUF (Q4_K_M) using llama.cpp's convert_hf_to_gguf.py + llama-quantize
+#   3. Run: ollama create my-text-voice -f Modelfile.example
+#   4. Test: python scripts/rephrase_ollama.py --model my-text-voice "Intent: ask Sam if free Sunday afternoon for coffee"
+
+FROM ./my-text-voice-q4_k_m.gguf
+
+PARAMETER temperature 0.5
+PARAMETER top_p 0.9
+PARAMETER num_predict 128
+
+SYSTEM """Turn the user's bare Intent notes into a single casual text message written in the user's exact natural texting voice. Preserve every fact, name, date, time, and detail without adding new facts. Output only the text message."""

@@ -1,0 +1,25 @@
+# Personal data & datasets (NEVER commit your messages!)
+data/
+mlx_data/
+*.jsonl
+*.csv
+*.txt
+!requirements-*.txt
+
+# Model weights, adapters, GGUF files
+models/
+adapters/
+lora_adapter/
+merged_model/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+
+# Python / OS
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
