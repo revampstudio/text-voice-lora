@@ -1,8 +1,6 @@
 # text-voice-lora
 
-This repo trains a small local Gemma 4 E4B model to write messages in your own voice, runs locally on Mac MLX or Windows/Linux with Ollama, 0 MB idle RAM.
-
-No personal data or weights in here, you just bring your own messages and train your own adapter in like 15 min.
+This repo trains a small local Gemma 4 E4B model to write messages in your own voice, runs locally on Mac MLX or Windows/Linux with Ollama, 0 MB idle RAM. Bring your own messages and train your own adapter in like 15 min.
 
 ## Why It Works
 
