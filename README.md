@@ -1,14 +1,14 @@
 # text-voice-lora
 
-Train a small local model (**Gemma 4 E4B**) to write messages in your own voice. It runs locally on Mac (MLX) or Windows/Linux (GGUF/Ollama) with **0 MB idle RAM**.
+This repo trains a small local Gemma 4 E4B model to write messages in your own voice, runs locally on Mac MLX or Windows/Linux with Ollama, 0 MB idle RAM.
 
-No personal data or model weights are in this repo. You bring your own messages and train your own adapter in ~15 minutes.
+No personal data or weights in here, you just bring your own messages and train your own adapter in like 15 min.
 
 ## Why It Works
 
-1. **Train on bare `Intent:` notes, not AI drafts.** If a frontier model writes a full sentence and Gemma just rewrites it, Gemma sticks to the AI's structure and still sounds robotic. Training directly from bare `Intent:` notes lets Gemma compose from scratch in your real voice.
-2. **Use pre-AI messages.** Gather messages you actually wrote yourself, ideally before you started using AI to draft texts. A frontier model then filters out formal or pasted text and turns each real message into an `Intent:` pair.
-3. **Sample at `--temp 0.5`.** Greedy decoding (`0.0`) sounds stiff. `0.5` keeps your facts intact while sounding natural.
+1. **Train on bare `Intent:` notes instead of rewriting full AI sentences.** If a frontier model writes a full sentence first and Gemma just translates it, Gemma sticks to the AI structure and still sounds like AI, but if you train it on bare intent notes it can actually sound like you.
+2. **Use pre-AI messages.** Gather all the messages you actually wrote yourself before you started using AI to write stuff, then a frontier model filters out formal or pasted text and turns each real message into an intent pair.
+3. **Sample at `--temp 0.5`.** Use temp 0.5 instead of 0, 0 sounds like a robot but 0.5 keeps the facts right while sounding natural.
 
 ## How It Works
 
@@ -21,16 +21,14 @@ No personal data or model weights are in this repo. You bring your own messages 
 
 ## Step 1: Gather Your Pre-AI Messages
 
-Collect **2,000–6,000** real outbound messages you wrote yourself (4+ words each). Pull from before you started using AI to write messages, or filter by date so AI-assisted texts stay out.
-
-Save one sent message per line in `data/messages.jsonl` (git-ignored):
+Collect about 2000 to 6000 real sent messages you wrote yourself, ideally pre-AI so AI drafts stay out, save one per line in `data/messages.jsonl` (git-ignored):
 
 ```jsonl
 {"text": "hey are you free sunday afternoon for coffee"}
 {"text": "running about 10 mins late sorry"}
 ```
 
-Common sources:
+Where to pull them from:
 - **WhatsApp:** Open a chat -> *Export Chat (Without Media)* -> keep your own lines.
 - **iMessage (Mac):** Query `~/Library/Messages/chat.db` (`is_from_me = 1`).
 - **Android SMS:** Export with *SMS Backup & Restore* -> keep `type="2"` (sent).
@@ -38,7 +36,7 @@ Common sources:
 
 ## Step 2: Filter & Generate `Intent:` Pairs
 
-`scripts/prep_dataset.py` drops non-casual/AI-like text and generates bare `Intent:` specs using any OpenAI-compatible API (Gemini, OpenAI, OpenRouter, etc.).
+Run `scripts/prep_dataset.py` with any OpenAI-compatible API like Gemini, OpenAI, or OpenRouter to drop non-casual stuff and build the bare intent training pairs:
 
 ```bash
 pip install -r requirements-prep.txt
@@ -51,6 +49,8 @@ python scripts/prep_dataset.py --input data/messages.jsonl --out-dir data --mode
 This creates `data/train.jsonl`, `data/val.jsonl`, and `data/mlx_data/`.
 
 ## Step 3: Train the LoRA
+
+Train the LoRA on any NVIDIA GPU or locally on an Apple Silicon Mac.
 
 **NVIDIA GPU (local, RunPod, Vast.ai, Modal, Colab):**
 ```bash
@@ -66,6 +66,8 @@ python -m mlx_lm lora --model mlx-community/gemma-4-e4b-it-4bit --train --data d
 ```
 
 ## Step 4: Run Locally (0 MB Idle RAM)
+
+Run the trained adapter locally on Mac with 0 MB idle RAM using MLX or on Windows/Linux with GGUF and Ollama.
 
 **macOS (MLX):**
 ```bash
@@ -85,8 +87,7 @@ python scripts/rephrase_ollama.py --model my-text-voice "Intent: ask Sam how the
 
 ## Using With AI Agents
 
-Add one rule to your agent:
-> Before sending a message for me, pass bare `Intent: <facts in 1st/2nd person>` notes to `rephrase_mlx.py` (or `rephrase_ollama.py`) instead of writing AI prose directly.
+My AI agent has one rule: pass bare intent notes in 1st and 2nd person to the local script instead of writing AI prose directly.
 
 ## License
 
